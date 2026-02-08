@@ -1,15 +1,15 @@
 import os
 import random
 
-import cv2
-import gradio as gr
-import mediapipe as mp
-import numpy as np
-
 # Force CPU execution to avoid GPU/GL issues on Spaces.
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["MEDIAPIPE_DISABLE_GPU"] = "1"
+
+import cv2
+import gradio as gr
+import mediapipe as mp
+import numpy as np
 
 mp_hands = mp.solutions.hands
 mp_draw = mp.solutions.drawing_utils
@@ -17,13 +17,13 @@ mp_draw = mp.solutions.drawing_utils
 hands = mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=1,
-    model_complexity=1,
-    min_detection_confidence=0.6,
-    min_tracking_confidence=0.6,
+    model_complexity=0,
+    min_detection_confidence=0.5,
+    min_tracking_confidence=0.5,
 )
 
-SPAWN_PER_FRAME = 6
-MAX_PARTICLES = 300
+SPAWN_PER_FRAME = 3
+MAX_PARTICLES = 150
 
 
 def init_state():
@@ -64,7 +64,10 @@ def process(frame, state):
 
     # Gradio provides RGB frames
     h, w = frame.shape[:2]
-    results = hands.process(frame)
+    small_w = max(1, w // 2)
+    small_h = max(1, h // 2)
+    small = cv2.resize(frame, (small_w, small_h))
+    results = hands.process(small)
 
     if results.multi_hand_landmarks:
         hand_landmarks = results.multi_hand_landmarks[0]
@@ -100,11 +103,11 @@ with gr.Blocks() as demo:
     state = gr.State(init_state())
 
     with gr.Row():
-        cam = gr.Image(sources=["webcam"], streaming=True, label="Webcam")
+        cam = gr.Image(sources=["webcam"], streaming=True, type="numpy", label="Webcam")
         out = gr.Image(label="Particle Output")
 
-    cam.stream(process, inputs=[cam, state], outputs=[out, state])
+    cam.stream(process, inputs=[cam, state], outputs=[out, state], api_name=False, queue=False)
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(server_name="0.0.0.0", server_port=7860, show_api=False)
