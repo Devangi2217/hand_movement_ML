@@ -1,0 +1,4 @@
+# Local requirements for running hand_particles.py with GUI
+opencv-python
+mediapipe
+numpy

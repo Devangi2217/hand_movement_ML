@@ -1,0 +1,5 @@
+# Requirements for Hugging Face Spaces
+opencv-python-headless
+mediapipe
+numpy
+gradio>=4.0.0
