@@ -1,8 +1,15 @@
-import gradio as gr
+import os
+import random
+
 import cv2
+import gradio as gr
 import mediapipe as mp
 import numpy as np
-import random
+
+# Force CPU execution to avoid GPU/GL issues on Spaces.
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+os.environ["MEDIAPIPE_DISABLE_GPU"] = "1"
 
 mp_hands = mp.solutions.hands
 mp_draw = mp.solutions.drawing_utils
@@ -93,7 +100,7 @@ with gr.Blocks() as demo:
     state = gr.State(init_state())
 
     with gr.Row():
-        cam = gr.Image(source="webcam", streaming=True, label="Webcam")
+        cam = gr.Image(sources=["webcam"], streaming=True, label="Webcam")
         out = gr.Image(label="Particle Output")
 
     cam.stream(process, inputs=[cam, state], outputs=[out, state])
